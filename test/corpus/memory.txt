@@ -1,0 +1,497 @@
+==================================================
+Memory model parses
+==================================================
+
+sig Addr {}
+sig Data {}
+
+sig Memory {
+  addrs: set Addr,
+  map: addrs -> one Data
+}
+
+sig MainMemory extends Memory { }
+
+sig Cache extends Memory {
+  dirty: set addrs
+}
+
+sig System {
+  cache: Cache,
+  main: MainMemory
+}
+
+fact {
+  all s:System | s.cache.addrs in s.main.addrs
+}
+
+pred write [s_i, s_o: System, d: Data, a: Addr] {
+  s_o.cache.map = s_i.cache.map ++ (a -> d)
+  s_o.cache.dirty = s_i.cache.dirty + a
+  s_o.main = s_i.main
+}
+
+pred read [s_i, s_o: System, a: Addr, d_o: Data] {
+  some (s_i.cache.map[a])
+    implies s_i.cache.map[a] = d_o and s_i = s_o
+    else s_i.main.map[a] = d_o and load[s_i, s_o, a]
+}
+
+pred load [s_i, s_o: System, a: Addr] {
+  s_o.cache.map = s_i.cache.map ++ (a -> s_i.main.map[a])
+}
+
+assert readConsistent {
+  all s1, s2: System, a: Addr, d: Data |
+    read[s1, s2, a, d] implies s1 = s2
+}
+
+check readConsistent for 10
+
+--------------------------------------------------
+
+(source_file
+  (sig_definition
+    (name_list
+      (identifier)))
+  (sig_definition
+    (name_list
+      (identifier)))
+  (sig_definition
+    (name_list
+      (identifier))
+    (field_list
+      (field_declaration
+        (name_list
+          (identifier))
+        (type_expression
+          (type_rel_expression
+            (type_rel_unary_expression
+              (type_rel_expression
+                (type_rel_primary
+                  (identifier)))))))
+      (field_declaration
+        (name_list
+          (identifier))
+        (type_expression
+          (type_rel_expression
+            (type_rel_binary_expression
+              (type_rel_expression
+                (type_rel_primary
+                  (identifier)))
+              (type_rel_expression
+                (type_rel_unary_expression
+                  (type_rel_expression
+                    (type_rel_primary
+                      (identifier)))))))))))
+  (sig_definition
+    (name_list
+      (identifier))
+    (sig_extends
+      (qualified_name
+        (identifier))))
+  (sig_definition
+    (name_list
+      (identifier))
+    (sig_extends
+      (qualified_name
+        (identifier)))
+    (field_list
+      (field_declaration
+        (name_list
+          (identifier))
+        (type_expression
+          (type_rel_expression
+            (type_rel_unary_expression
+              (type_rel_expression
+                (type_rel_primary
+                  (identifier)))))))))
+  (sig_definition
+    (name_list
+      (identifier))
+    (field_list
+      (field_declaration
+        (name_list
+          (identifier))
+        (type_expression
+          (type_rel_expression
+            (type_rel_primary
+              (identifier)))))
+      (field_declaration
+        (name_list
+          (identifier))
+        (type_expression
+          (type_rel_expression
+            (type_rel_primary
+              (identifier)))))))
+  (fact_definition
+    (block
+      (formula
+        (quantified_formula
+          (decl_list
+            (decl
+              (name_list
+                (identifier))
+              (type_expression
+                (type_rel_expression
+                  (type_rel_primary
+                    (identifier))))))
+          (formula
+            (comparison_formula
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (join_expression
+                      (rel_expression
+                        (rel_primary
+                          (identifier)))
+                      (identifier)))
+                  (identifier)))
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (join_expression
+                      (rel_expression
+                        (rel_primary
+                          (identifier)))
+                      (identifier)))
+                  (identifier)))))))))
+  (pred_definition
+    (identifier)
+    (param_list
+      (decl_list
+        (decl
+          (name_list
+            (identifier)
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))
+        (decl
+          (name_list
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))
+        (decl
+          (name_list
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))))
+    (block
+      (formula
+        (comparison_formula
+          (rel_expression
+            (join_expression
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))
+                  (identifier)))
+              (identifier)))
+          (rel_expression
+            (rel_binary_expression
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (join_expression
+                      (rel_expression
+                        (rel_primary
+                          (identifier)))
+                      (identifier)))
+                  (identifier)))
+              (rel_expression
+                (rel_primary
+                  (parenthesized_rel_expression
+                    (rel_expression
+                      (rel_binary_expression
+                        (rel_expression
+                          (rel_primary
+                            (identifier)))
+                        (rel_expression
+                          (rel_primary
+                            (identifier))))))))))))
+      (formula
+        (comparison_formula
+          (rel_expression
+            (join_expression
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))
+                  (identifier)))
+              (identifier)))
+          (rel_expression
+            (rel_binary_expression
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (join_expression
+                      (rel_expression
+                        (rel_primary
+                          (identifier)))
+                      (identifier)))
+                  (identifier)))
+              (rel_expression
+                (rel_primary
+                  (identifier)))))))
+      (formula
+        (comparison_formula
+          (rel_expression
+            (join_expression
+              (rel_expression
+                (rel_primary
+                  (identifier)))
+              (identifier)))
+          (rel_expression
+            (join_expression
+              (rel_expression
+                (rel_primary
+                  (identifier)))
+              (identifier)))))))
+  (pred_definition
+    (identifier)
+    (param_list
+      (decl_list
+        (decl
+          (name_list
+            (identifier)
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))
+        (decl
+          (name_list
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))
+        (decl
+          (name_list
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))))
+    (block
+      (formula
+        (conditional_formula
+          (formula
+            (multiplicity_formula
+              (rel_expression
+                (rel_primary
+                  (parenthesized_rel_expression
+                    (rel_expression
+                      (apply_expression
+                        (rel_expression
+                          (join_expression
+                            (rel_expression
+                              (join_expression
+                                (rel_expression
+                                  (rel_primary
+                                    (identifier)))
+                                (identifier)))
+                            (identifier)))
+                        (argument_list
+                          (rel_expression
+                            (rel_primary
+                              (identifier)))))))))))
+          (formula
+            (binary_formula
+              (formula
+                (comparison_formula
+                  (rel_expression
+                    (apply_expression
+                      (rel_expression
+                        (join_expression
+                          (rel_expression
+                            (join_expression
+                              (rel_expression
+                                (rel_primary
+                                  (identifier)))
+                              (identifier)))
+                          (identifier)))
+                      (argument_list
+                        (rel_expression
+                          (rel_primary
+                            (identifier))))))
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))))
+              (formula
+                (comparison_formula
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))))))
+          (formula
+            (binary_formula
+              (formula
+                (comparison_formula
+                  (rel_expression
+                    (apply_expression
+                      (rel_expression
+                        (join_expression
+                          (rel_expression
+                            (join_expression
+                              (rel_expression
+                                (rel_primary
+                                  (identifier)))
+                              (identifier)))
+                          (identifier)))
+                      (argument_list
+                        (rel_expression
+                          (rel_primary
+                            (identifier))))))
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))))
+              (formula
+                (apply_expression
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))
+                  (argument_list
+                    (rel_expression
+                      (rel_primary
+                        (identifier)))
+                    (rel_expression
+                      (rel_primary
+                        (identifier)))
+                    (rel_expression
+                      (rel_primary
+                        (identifier))))))))))))
+  (pred_definition
+    (identifier)
+    (param_list
+      (decl_list
+        (decl
+          (name_list
+            (identifier)
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))
+        (decl
+          (name_list
+            (identifier))
+          (type_expression
+            (type_rel_expression
+              (type_rel_primary
+                (identifier)))))))
+    (block
+      (formula
+        (comparison_formula
+          (rel_expression
+            (join_expression
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))
+                  (identifier)))
+              (identifier)))
+          (rel_expression
+            (rel_binary_expression
+              (rel_expression
+                (join_expression
+                  (rel_expression
+                    (join_expression
+                      (rel_expression
+                        (rel_primary
+                          (identifier)))
+                      (identifier)))
+                  (identifier)))
+              (rel_expression
+                (rel_primary
+                  (parenthesized_rel_expression
+                    (rel_expression
+                      (rel_binary_expression
+                        (rel_expression
+                          (rel_primary
+                            (identifier)))
+                        (rel_expression
+                          (apply_expression
+                            (rel_expression
+                              (join_expression
+                                (rel_expression
+                                  (join_expression
+                                    (rel_expression
+                                      (rel_primary
+                                        (identifier)))
+                                    (identifier)))
+                                (identifier)))
+                            (argument_list
+                              (rel_expression
+                                (rel_primary
+                                  (identifier)))))))))))))))))
+  (assert_definition
+    (identifier)
+    (block
+      (formula
+        (quantified_formula
+          (decl_list
+            (decl
+              (name_list
+                (identifier)
+                (identifier))
+              (type_expression
+                (type_rel_expression
+                  (type_rel_primary
+                    (identifier)))))
+            (decl
+              (name_list
+                (identifier))
+              (type_expression
+                (type_rel_expression
+                  (type_rel_primary
+                    (identifier)))))
+            (decl
+              (name_list
+                (identifier))
+              (type_expression
+                (type_rel_expression
+                  (type_rel_primary
+                    (identifier))))))
+          (formula
+            (binary_formula
+              (formula
+                (apply_expression
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))
+                  (argument_list
+                    (rel_expression
+                      (rel_primary
+                        (identifier)))
+                    (rel_expression
+                      (rel_primary
+                        (identifier)))
+                    (rel_expression
+                      (rel_primary
+                        (identifier)))
+                    (rel_expression
+                      (rel_primary
+                        (identifier))))))
+              (formula
+                (comparison_formula
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))
+                  (rel_expression
+                    (rel_primary
+                      (identifier)))))))))))
+  (command
+    (identifier)
+    (number)))
