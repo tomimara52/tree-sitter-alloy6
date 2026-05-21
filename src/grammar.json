@@ -1809,7 +1809,7 @@
           },
           {
             "type": "STRING",
-            "value": "/"
+            "value": "*/"
           }
         ]
       }

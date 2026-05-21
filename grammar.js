@@ -361,7 +361,7 @@ module.exports = grammar({
     block_comment: _ => token(seq(
       "/*",
       /[^*]*\*+([^/*][^*]*\*+)*/,
-      "/",
+      "*/",
     )),
 
     identifier: _ => token(prec(-1, /[a-zA-Z][a-zA-Z0-9_"]*/)),

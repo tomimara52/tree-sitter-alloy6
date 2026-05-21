@@ -78,3 +78,7 @@
 
 ; Generic identifiers that are not otherwise captured
 (identifier) @variable
+
+; Comments
+(line_comment) @comment
+(block_comment) @comment

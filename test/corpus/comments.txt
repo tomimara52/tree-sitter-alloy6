@@ -1,0 +1,43 @@
+==================================================
+Comments parse
+==================================================
+
+sig A {
+  // hello
+  f: set A
+}
+
+/* block
+   comment */
+
+fact {
+  // inside fact
+  some A
+}
+
+--------------------------------------------------
+
+(source_file
+  (sig_definition
+    (name_list
+      (identifier))
+    (line_comment)
+    (field_list
+      (field_declaration
+        (name_list
+          (identifier))
+        (type_expression
+          (type_rel_expression
+            (type_rel_unary_expression
+              (type_rel_expression
+                (type_rel_primary
+                  (identifier)))))))))
+  (block_comment)
+  (fact_definition
+    (block
+      (line_comment)
+      (formula
+        (multiplicity_formula
+          (rel_expression
+            (rel_primary
+              (identifier))))))))
